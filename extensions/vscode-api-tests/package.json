@@ -58,7 +58,8 @@
     "inlineCompletionsAdditions",
     "devDeviceId",
     "languageModelProxy",
-    "agentSessionsWorkspace"
+    "agentSessionsWorkspace",
+    "webviewPanelMinimumWidth"
   ],
   "private": true,
   "activationEvents": [],

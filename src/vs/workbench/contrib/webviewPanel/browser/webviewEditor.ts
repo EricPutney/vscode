@@ -21,6 +21,7 @@ import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IOverlayWebview } from '../../webview/browser/webview.js';
 import { WebviewWindowDragMonitor } from '../../webview/browser/webviewWindowDragMonitor.js';
 import { WebviewInput } from './webviewEditorInput.js';
+import { DEFAULT_EDITOR_MIN_DIMENSIONS } from '../../../browser/parts/editor/editor.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IHostService } from '../../../services/host/browser/host.js';
@@ -38,6 +39,22 @@ export const CONTEXT_ACTIVE_WEBVIEW_PANEL_ID = new RawContextKey<string>('active
 export class WebviewEditor extends EditorPane {
 
 	public static readonly ID = 'WebviewEditor';
+
+	// Per-panel minimumWidth override: when a WebviewInput carries a
+	// minimumWidth in its webview options (set via WebviewPanelOptions at
+	// createWebviewPanel time), use it; otherwise fall through to the
+	// workbench default. This lets individual webviews (minimaps, outlines,
+	// narrow side panels) opt in to smaller minimum widths without affecting
+	// any other editor.
+	public override get minimumWidth(): number {
+		const requested = (this.input instanceof WebviewInput)
+			? this.input.webview.options.minimumWidth
+			: undefined;
+		if (typeof requested === 'number' && isFinite(requested) && requested > 0) {
+			return requested;
+		}
+		return DEFAULT_EDITOR_MIN_DIMENSIONS.width;
+	}
 
 	private _element?: HTMLElement;
 	private _dimension?: DOM.Dimension;

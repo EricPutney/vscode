@@ -105,6 +105,7 @@ export interface WebviewOptions {
 
 	readonly tryRestoreScrollPosition?: boolean;
 	readonly retainContextWhenHidden?: boolean;
+	readonly minimumWidth?: number;
 	transformCssVariables?(styles: WebviewStyles): WebviewStyles;
 }
 

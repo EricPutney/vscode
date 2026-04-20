@@ -8,6 +8,7 @@ import { Disposable } from '../../../base/common/lifecycle.js';
 import { URI } from '../../../base/common/uri.js';
 import { generateUuid } from '../../../base/common/uuid.js';
 import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+import { checkProposedApiEnabled } from '../../services/extensions/common/extensions.js';
 import * as typeConverters from './extHostTypeConverters.js';
 import { serializeWebviewOptions, ExtHostWebview, ExtHostWebviews, toExtensionData, shouldSerializeBuffersForPostMessage } from './extHostWebview.js';
 import { IExtHostWorkspace } from './extHostWorkspace.js';
@@ -216,7 +217,7 @@ export class ExtHostWebviewPanels extends Disposable implements extHostProtocol.
 		const handle = ExtHostWebviewPanels.newHandle();
 		this._proxy.$createWebviewPanel(toExtensionData(extension), handle, viewType, {
 			title,
-			panelOptions: serializeWebviewPanelOptions(options),
+			panelOptions: serializeWebviewPanelOptions(extension, options),
 			webviewOptions: serializeWebviewOptions(extension, this.workspace, options),
 			serializeBuffersForPostMessage,
 		}, webviewShowOptions);
@@ -322,9 +323,17 @@ export class ExtHostWebviewPanels extends Disposable implements extHostProtocol.
 	}
 }
 
-function serializeWebviewPanelOptions(options: vscode.WebviewPanelOptions): extHostProtocol.IWebviewPanelOptions {
+function serializeWebviewPanelOptions(extension: IExtensionDescription, options: vscode.WebviewPanelOptions): extHostProtocol.IWebviewPanelOptions {
+	// `minimumWidth` is behind the `webviewPanelMinimumWidth` proposed API —
+	// throw at panel creation if an opted-out extension tries to set it
+	// rather than silently ignoring. Matches how other proposed fields on
+	// stable interfaces are gated.
+	if ((options as { minimumWidth?: number }).minimumWidth !== undefined) {
+		checkProposedApiEnabled(extension, 'webviewPanelMinimumWidth');
+	}
 	return {
 		enableFindWidget: options.enableFindWidget,
 		retainContextWhenHidden: options.retainContextWhenHidden,
+		minimumWidth: (options as { minimumWidth?: number }).minimumWidth,
 	};
 }
