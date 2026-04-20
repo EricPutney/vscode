@@ -1022,6 +1022,10 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
 			onDidChangeNotebookEditorVisibleRanges(listener, thisArgs?, disposables?) {
 				return _asExtensionEvent(extHostNotebookEditors.onDidChangeNotebookEditorVisibleRanges)(listener, thisArgs, disposables);
 			},
+			onDidChangeNotebookEditorScroll(listener, thisArgs?, disposables?) {
+				checkProposedApiEnabled(extension, 'notebookEditorScroll');
+				return _asExtensionEvent(extHostNotebookEditors.onDidChangeNotebookEditorScroll)(listener, thisArgs, disposables);
+			},
 			showNotebookDocument(document, options?) {
 				return extHostNotebook.showNotebookDocument(document, options);
 			},

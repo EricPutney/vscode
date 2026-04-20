@@ -26,13 +26,14 @@ export class ExtHostNotebookEditor {
 		private _visibleRanges: vscode.NotebookRange[],
 		private _selections: vscode.NotebookRange[],
 		private _viewColumn: vscode.ViewColumn | undefined,
+		private _scrollState: { scrollTop: number; scrollHeight: number; viewportHeight: number } | undefined,
 		private readonly viewType: string
 	) { }
 
 	get apiEditor(): vscode.NotebookEditor {
 		if (!this._editor) {
 			const that = this;
-			this._editor = {
+			const editor: vscode.NotebookEditor = {
 				get notebook() {
 					return that.notebookData.apiNotebook;
 				},
@@ -55,12 +56,24 @@ export class ExtHostNotebookEditor {
 				get visibleRanges() {
 					return that._visibleRanges;
 				},
+				get scrollTop() {
+					return that._scrollState?.scrollTop;
+				},
+				get scrollHeight() {
+					return that._scrollState?.scrollHeight;
+				},
+				get viewportHeight() {
+					return that._scrollState?.viewportHeight;
+				},
 				revealRange(range, revealType) {
 					that._proxy.$tryRevealRange(
 						that.id,
 						extHostConverter.NotebookRange.from(range),
 						revealType ?? extHostTypes.NotebookEditorRevealType.Default
 					);
+				},
+				setScrollTop(scrollTop: number) {
+					return that._proxy.$trySetScrollTop(that.id, scrollTop);
 				},
 				get viewColumn() {
 					return that._viewColumn;
@@ -76,9 +89,10 @@ export class ExtHostNotebookEditor {
 				}
 			};
 
-			ExtHostNotebookEditor.apiEditorsToExtHost.set(this._editor, this);
+			ExtHostNotebookEditor.apiEditorsToExtHost.set(editor, this);
+			this._editor = editor;
 		}
-		return this._editor;
+		return this._editor!;
 	}
 
 	get visible(): boolean {
@@ -91,6 +105,10 @@ export class ExtHostNotebookEditor {
 
 	_acceptVisibleRanges(value: vscode.NotebookRange[]): void {
 		this._visibleRanges = value;
+	}
+
+	_acceptScrollState(value: { scrollTop: number; scrollHeight: number; viewportHeight: number }): void {
+		this._scrollState = value;
 	}
 
 	_acceptSelections(selections: vscode.NotebookRange[]): void {

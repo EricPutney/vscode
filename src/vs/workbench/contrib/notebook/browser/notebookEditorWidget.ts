@@ -2142,6 +2142,10 @@ export class NotebookEditorWidget extends Disposable implements INotebookEditorD
 		return this._list.scrollTop + this._list.getRenderHeight();
 	}
 
+	getScrollHeight(): number {
+		return this._list.getScrollHeight();
+	}
+
 	getAbsoluteTopOfElement(cell: ICellViewModel) {
 		return this._list.getCellViewScrollTop(cell);
 	}

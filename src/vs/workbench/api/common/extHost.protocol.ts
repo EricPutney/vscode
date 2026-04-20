@@ -1232,6 +1232,7 @@ export interface MainThreadNotebookEditorsShape extends IDisposable {
 	$tryShowNotebookDocument(uriComponents: UriComponents, viewType: string, options: INotebookDocumentShowOptions): Promise<string>;
 	$tryRevealRange(id: string, range: ICellRange, revealType: NotebookEditorRevealType): Promise<void>;
 	$trySetSelections(id: string, range: ICellRange[]): void;
+	$trySetScrollTop(id: string, scrollTop: number): void;
 }
 
 export interface MainThreadNotebookDocumentsShape extends IDisposable {
@@ -3251,6 +3252,14 @@ export interface INotebookVisibleRangesEvent {
 export interface INotebookEditorPropertiesChangeData {
 	visibleRanges?: INotebookVisibleRangesEvent;
 	selections?: INotebookSelectionChangeEvent;
+	scrollState?: INotebookEditorScrollStateData;
+}
+
+export interface INotebookEditorScrollStateData {
+	readonly scrollTop: number;
+	readonly scrollHeight: number;
+	readonly viewportHeight: number;
+	readonly cellLayout?: readonly number[];
 }
 
 export interface INotebookDocumentPropertiesChangeData {

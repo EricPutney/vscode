@@ -15,9 +15,11 @@ export class ExtHostNotebookEditors implements ExtHostNotebookEditorsShape {
 
 	private readonly _onDidChangeNotebookEditorSelection = new Emitter<vscode.NotebookEditorSelectionChangeEvent>();
 	private readonly _onDidChangeNotebookEditorVisibleRanges = new Emitter<vscode.NotebookEditorVisibleRangesChangeEvent>();
+	private readonly _onDidChangeNotebookEditorScroll = new Emitter<vscode.NotebookEditorScrollChangeEvent>();
 
 	readonly onDidChangeNotebookEditorSelection = this._onDidChangeNotebookEditorSelection.event;
 	readonly onDidChangeNotebookEditorVisibleRanges = this._onDidChangeNotebookEditorVisibleRanges.event;
+	readonly onDidChangeNotebookEditorScroll = this._onDidChangeNotebookEditorScroll.event;
 
 	constructor(
 		@ILogService private readonly _logService: ILogService,
@@ -34,6 +36,9 @@ export class ExtHostNotebookEditors implements ExtHostNotebookEditorsShape {
 		if (data.selections) {
 			editor._acceptSelections(data.selections.selections.map(typeConverters.NotebookRange.to));
 		}
+		if (data.scrollState) {
+			editor._acceptScrollState(data.scrollState);
+		}
 
 		// TWO: send all events after states have been updated
 		if (data.visibleRanges) {
@@ -46,6 +51,15 @@ export class ExtHostNotebookEditors implements ExtHostNotebookEditorsShape {
 			this._onDidChangeNotebookEditorSelection.fire(Object.freeze({
 				notebookEditor: editor.apiEditor,
 				selections: editor.apiEditor.selections
+			}));
+		}
+		if (data.scrollState) {
+			this._onDidChangeNotebookEditorScroll.fire(Object.freeze({
+				notebookEditor: editor.apiEditor,
+				scrollTop: data.scrollState.scrollTop,
+				scrollHeight: data.scrollState.scrollHeight,
+				viewportHeight: data.scrollState.viewportHeight,
+				cellLayout: data.scrollState.cellLayout,
 			}));
 		}
 	}

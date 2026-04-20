@@ -70,6 +70,67 @@ export class MainThreadNotebookEditors implements MainThreadNotebookEditorsShape
 				this._proxy.$acceptEditorPropertiesChanged(editor.getId(), { selections: { selections: editor.getSelections() } });
 			}));
 
+			// Cached last-sent cellLayout. Only recomputed and sent when the
+			// layout has actually changed since the last event. Scroll-only
+			// events skip the O(N) layout computation entirely — that work
+			// runs exclusively on onDidChangeLayout, not on every scroll
+			// frame. Lets pure-scroll RPCs be effectively constant-size.
+			let lastSentCellLayout: number[] | undefined;
+			let layoutDirty = true; // first send always includes cellLayout
+			const cellLayoutChanged = (a: number[] | undefined, b: number[]): boolean => {
+				if (!a || a.length !== b.length) {
+					return true;
+				}
+				for (let i = 0; i < a.length; i++) {
+					if (a[i] !== b[i]) {
+						return true;
+					}
+				}
+				return false;
+			};
+			const computeCellLayout = (): number[] => {
+				const out: number[] = [];
+				const n = editor.getLength();
+				for (let i = 0; i < n; i++) {
+					const cell = editor.cellAt(i);
+					if (cell) {
+						out.push(editor.getAbsoluteTopOfElement(cell));
+					} else {
+						out.push(out.length > 0 ? out[out.length - 1] : 0);
+					}
+				}
+				out.push(editor.getScrollHeight());
+				return out;
+			};
+			const fireScrollState = () => {
+				let cellLayout: number[] | undefined;
+				if (layoutDirty) {
+					const fresh = computeCellLayout();
+					if (cellLayoutChanged(lastSentCellLayout, fresh)) {
+						cellLayout = fresh;
+						lastSentCellLayout = fresh;
+					}
+					layoutDirty = false;
+				}
+				this._proxy.$acceptEditorPropertiesChanged(editor.getId(), {
+					scrollState: {
+						scrollTop: editor.scrollTop,
+						scrollHeight: editor.getScrollHeight(),
+						viewportHeight: editor.scrollBottom - editor.scrollTop,
+						cellLayout,
+					}
+				});
+			};
+			editorDisposables.add(editor.onDidScroll(fireScrollState));
+			// onDidChangeLayout fires on window/editor resize, zoom changes, and
+			// content-height changes (outputs rendering, cells added) — any of
+			// which invalidates the viewportHeight / scrollHeight even when
+			// scrollTop is unchanged.
+			editorDisposables.add(editor.onDidChangeLayout(() => {
+				layoutDirty = true;
+				fireScrollState();
+			}));
+
 			const wrapper = new MainThreadNotebook(editor, editorDisposables);
 			this._mainThreadEditors.set(editor.getId(), wrapper);
 		}
@@ -145,6 +206,17 @@ export class MainThreadNotebookEditors implements MainThreadNotebookEditorsShape
 			case NotebookEditorRevealType.AtTop:
 				return notebookEditor.revealInViewAtTop(cell);
 		}
+	}
+
+	$trySetScrollTop(id: string, scrollTop: number): void {
+		const editor = this._notebookEditorService.getNotebookEditor(id);
+		if (!editor) {
+			return;
+		}
+		if (!editor.hasModel()) {
+			return;
+		}
+		editor.setScrollTop(scrollTop);
 	}
 
 	$trySetSelections(id: string, ranges: ICellRange[]): void {

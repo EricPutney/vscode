@@ -545,6 +545,7 @@ export interface INotebookEditor {
 	readonly activeKernel: INotebookKernel | undefined;
 	readonly scrollTop: number;
 	readonly scrollBottom: number;
+	getScrollHeight(): number;
 	readonly scopedContextKeyService: IContextKeyService;
 	/**
 	 * Required for Composite Editor check. The interface should not be changed.

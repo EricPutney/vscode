@@ -602,6 +602,7 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
 			data.visibleRanges.map(typeConverters.NotebookRange.to),
 			data.selections.map(typeConverters.NotebookRange.to),
 			typeof data.viewColumn === 'number' ? typeConverters.ViewColumn.to(data.viewColumn) : undefined,
+			undefined, // scrollState — populated later via $acceptEditorPropertiesChanged
 			data.viewType
 		);
 
