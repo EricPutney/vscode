@@ -581,9 +581,16 @@ export interface MainThreadLanguageFeaturesShape extends IDisposable {
 	$setLanguageConfiguration(handle: number, languageId: string, configuration: ILanguageConfigurationDto): void;
 }
 
+export interface IDocumentLineTokenDto {
+	readonly startCharacter: number;
+	readonly endCharacter: number;
+	readonly foreground: string | undefined;
+}
+
 export interface MainThreadLanguagesShape extends IDisposable {
 	$changeLanguage(resource: UriComponents, languageId: string): Promise<void>;
 	$tokensAtPosition(resource: UriComponents, position: IPosition): Promise<undefined | { type: StandardTokenType; range: IRange }>;
+	$getDocumentTokens(resource: UriComponents): Promise<readonly (readonly IDocumentLineTokenDto[])[] | undefined>;
 	$setLanguageStatus(handle: number, status: ILanguageStatus): void;
 	$removeLanguageStatus(handle: number): void;
 }

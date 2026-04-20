@@ -778,6 +778,10 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
 				checkProposedApiEnabled(extension, 'tokenInformation');
 				return extHostLanguages.tokenAtPosition(doc, pos);
 			},
+			getDocumentTokens(doc: vscode.TextDocument, token?: vscode.CancellationToken) {
+				checkProposedApiEnabled(extension, 'documentTokenColors');
+				return extHostLanguages.getDocumentTokens(doc, token);
+			},
 			registerInlayHintsProvider(selector: vscode.DocumentSelector, provider: vscode.InlayHintsProvider): vscode.Disposable {
 				return extHostLanguageFeatures.registerInlayHintsProvider(extension, selector, provider);
 			},

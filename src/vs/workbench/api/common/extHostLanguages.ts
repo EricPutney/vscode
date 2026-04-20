@@ -48,6 +48,29 @@ export class ExtHostLanguages implements ExtHostLanguagesShape {
 		return data.document;
 	}
 
+	async getDocumentTokens(document: vscode.TextDocument, token?: vscode.CancellationToken): Promise<readonly (readonly { readonly startCharacter: number; readonly endCharacter: number; readonly foreground: string | undefined }[])[]> {
+		if (token?.isCancellationRequested) {
+			return [];
+		}
+		const pending = this._proxy.$getDocumentTokens(document.uri);
+		if (token) {
+			const aborted = new Promise<undefined>(resolve => {
+				if (token.isCancellationRequested) {
+					resolve(undefined);
+				} else {
+					token.onCancellationRequested(() => resolve(undefined));
+				}
+			});
+			const result = await Promise.race([pending, aborted]);
+			if (token.isCancellationRequested) {
+				return [];
+			}
+			return result ?? [];
+		}
+		const result = await pending;
+		return result ?? [];
+	}
+
 	async tokenAtPosition(document: vscode.TextDocument, position: vscode.Position): Promise<vscode.TokenInformation> {
 		const versionNow = document.version;
 		const pos = typeConvert.Position.from(position);
