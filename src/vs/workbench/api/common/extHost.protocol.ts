@@ -3417,8 +3417,21 @@ export interface ExtHostStorageShape {
 	$acceptValue(shared: boolean, extensionId: string, value: string): void;
 }
 
+export interface IThemeTokenColors {
+	readonly default?: string;
+	readonly keyword?: string;
+	readonly string?: string;
+	readonly number?: string;
+	readonly comment?: string;
+	readonly function?: string;
+	readonly type?: string;
+	readonly variable?: string;
+	readonly operator?: string;
+	readonly constant?: string;
+}
+
 export interface ExtHostThemingShape {
-	$onColorThemeChange(themeType: string): void;
+	$onColorThemeChange(themeType: string, tokenColors: IThemeTokenColors): void;
 }
 
 export interface MainThreadThemingShape extends IDisposable {

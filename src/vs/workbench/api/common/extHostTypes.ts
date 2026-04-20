@@ -2614,7 +2614,14 @@ export class FileDecoration {
 
 @es5ClassCompat
 export class ColorTheme implements vscode.ColorTheme {
-	constructor(public readonly kind: ColorThemeKind) {
+	constructor(
+		public readonly kind: ColorThemeKind,
+		public readonly tokenColors: Readonly<{
+			default?: string; keyword?: string; string?: string; number?: string;
+			comment?: string; function?: string; type?: string; variable?: string;
+			operator?: string; constant?: string;
+		}> = {},
+	) {
 	}
 }
 

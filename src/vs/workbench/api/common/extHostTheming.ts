@@ -5,7 +5,7 @@
 
 import { ColorTheme, ColorThemeKind } from './extHostTypes.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
-import { ExtHostThemingShape } from './extHost.protocol.js';
+import { ExtHostThemingShape, IThemeTokenColors } from './extHost.protocol.js';
 import { Emitter, Event } from '../../../base/common/event.js';
 
 export class ExtHostTheming implements ExtHostThemingShape {
@@ -18,7 +18,7 @@ export class ExtHostTheming implements ExtHostThemingShape {
 	constructor(
 		@IExtHostRpcService _extHostRpc: IExtHostRpcService
 	) {
-		this._actual = new ColorTheme(ColorThemeKind.Dark);
+		this._actual = new ColorTheme(ColorThemeKind.Dark, {});
 		this._onDidChangeActiveColorTheme = new Emitter<ColorTheme>();
 	}
 
@@ -26,7 +26,7 @@ export class ExtHostTheming implements ExtHostThemingShape {
 		return this._actual;
 	}
 
-	$onColorThemeChange(type: string): void {
+	$onColorThemeChange(type: string, tokenColors: IThemeTokenColors): void {
 		let kind;
 		switch (type) {
 			case 'light': kind = ColorThemeKind.Light; break;
@@ -35,7 +35,7 @@ export class ExtHostTheming implements ExtHostThemingShape {
 			default:
 				kind = ColorThemeKind.Dark;
 		}
-		this._actual = new ColorTheme(kind);
+		this._actual = new ColorTheme(kind, tokenColors ?? {});
 		this._onDidChangeActiveColorTheme.fire(this._actual);
 	}
 
